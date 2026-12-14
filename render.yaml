@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: youtube-rando
+    env: docker
+    plan: free
+    repo: .
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: YOUTUBE_API_KEY
+        sync: false
+      - key: FLASK_ENV
+        value: production

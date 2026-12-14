@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/svg+xml" href="/icon.svg">
+  <title>Youtube Rando</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #ffffff;
+      --panel: #f3f4f6;
+      --text: #111827;
+      --muted: #6b7280;
+      --accent: #ff0000;
+      --accent-dark: #cc0000;
+      --success: #16a34a;
+      --danger: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(180deg, #111827 0%, #1f2937 100%);
+      color: var(--text);
+    }
+
+    .app {
+      width: min(100%, 420px);
+      background: rgba(255, 255, 255, 0.97);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    h1 {
+      margin: 0 0 16px;
+      text-align: center;
+      font-size: clamp(1.6rem, 5vw, 2rem);
+    }
+
+    form {
+      display: grid;
+      gap: 14px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    input {
+      width: 100%;
+      border: 1px solid #d1d5db;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 16px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .duration-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
+    .chip {
+      flex: 1 1 22%;
+      min-width: 72px;
+      background: #e5e7eb;
+      color: var(--text);
+      border: none;
+      border-radius: 12px;
+      padding: 10px 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    button[type="submit"] {
+      width: 100%;
+      padding: 16px 18px;
+      border: none;
+      border-radius: 14px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 48px;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .status {
+      margin-top: 18px;
+      min-height: 24px;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    .status.error {
+      color: var(--danger);
+      font-weight: 600;
+    }
+
+    .result {
+      display: none;
+      margin-top: 18px;
+      background: var(--panel);
+      border-radius: 16px;
+      padding: 16px;
+      border: 1px solid #e5e7eb;
+    }
+
+    .result.visible {
+      display: block;
+    }
+
+    .result h2 {
+      margin: 0 0 10px;
+      font-size: 1.2rem;
+    }
+
+    .result p {
+      margin: 6px 0;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .result a {
+      color: #2563eb;
+      text-decoration: underline;
+      word-break: break-word;
+    }
+
+    @media (min-width: 600px) {
+      .app {
+        padding: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <h1>Random YouTube</h1>
+
+    <form id="searchForm">
+      <div>
+        <label for="q">What do you want to watch?</label>
+        <input id="q" name="q" type="search" placeholder="Search videos..." aria-label="Search videos" />
+      </div>
+
+      <div>
+        <label>Target length</label>
+        <div class="duration-row">
+          <button type="button" class="chip active" data-minutes="5">5 min</button>
+          <button type="button" class="chip" data-minutes="10">10 min</button>
+          <button type="button" class="chip" data-minutes="20">20 min</button>
+          <button type="button" class="chip" data-minutes="30">30 min</button>
+        </div>
+      </div>
+
+      <button type="submit">Pick a video</button>
+    </form>
+
+    <div id="status" class="status">Enter a search term to find a video.</div>
+
+    <section id="result" class="result" aria-live="polite">
+      <h2 id="videoTitle">Title</h2>
+      <p id="videoMeta">Length</p>
+      <p><a id="videoLink" href="#" target="_blank" rel="noreferrer">Open video</a></p>
+    </section>
+  </main>
+
+  <script>
+    const state = { minutes: 5 };
+    const statusEl = document.getElementById('status');
+    const resultEl = document.getElementById('result');
+    const videoTitle = document.getElementById('videoTitle');
+    const videoMeta = document.getElementById('videoMeta');
+    const videoLink = document.getElementById('videoLink');
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/service-worker.js').catch(() => {
+          console.warn('Service worker registration failed.');
+        });
+      });
+    }
+
+    document.querySelectorAll('.chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('.chip').forEach((button) => button.classList.remove('active'));
+        chip.classList.add('active');
+        state.minutes = Number(chip.dataset.minutes);
+      });
+    });
+
+    document.getElementById('searchForm').addEventListener('submit', async function (event) {
+      event.preventDefault();
+
+      const query = document.getElementById('q').value.trim();
+      if (!query) {
+        statusEl.textContent = 'Please enter a search term.';
+        statusEl.classList.add('error');
+        resultEl.classList.remove('visible');
+        return;
+      }
+
+      statusEl.textContent = 'Searching...';
+      statusEl.classList.remove('error');
+      resultEl.classList.remove('visible');
+
+      try {
+        const response = await fetch(`/search?q=${encodeURIComponent(query)}&target=${state.minutes}`);
+        const data = await response.json();
+
+        if (!response.ok || data.error) {
+          throw new Error(data.error || 'No results were found.');
+        }
+
+        videoTitle.textContent = data.title;
+        videoMeta.textContent = `Length: ${data.length}`;
+        videoLink.href = data.url;
+        videoLink.textContent = 'Open video';
+
+        resultEl.classList.add('visible');
+        statusEl.textContent = 'Found a match!';
+      } catch (error) {
+        statusEl.textContent = error.message || 'Something went wrong. Please try again.';
+        statusEl.classList.add('error');
+      }
+    });
+  </script>
+</body>
+</html>
+

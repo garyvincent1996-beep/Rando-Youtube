@@ -1,0 +1,7 @@
+Flask
+google-api-python-client
+python-dotenv
+waitress
+Flask-Limiter
+Flask-Cors
+pytest
