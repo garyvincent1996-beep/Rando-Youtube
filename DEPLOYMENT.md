@@ -2,13 +2,12 @@
 
 ## Recommended host
 
-Render is the simplest option for this app because it supports Docker, environment variables, and a health check endpoint.
+Render is the simplest option for this app because it supports native Python apps, environment variables, and a health check endpoint.
 
 ## Prerequisites
 
 - GitHub repository connected to Render
 - A valid Google YouTube Data API key
-- Docker installed locally if you want to test builds
 
 ## Set environment variables
 
@@ -16,15 +15,6 @@ On Render or your hosting platform, set:
 
 - `YOUTUBE_API_KEY` = your real YouTube API key
 - `FLASK_ENV` = `production`
-
-## Deploy using Docker
-
-The project already includes a Dockerfile, so deployment is straightforward:
-
-```bash
-docker build -t youtube-rando .
-docker run -e YOUTUBE_API_KEY=your_key_here -e FLASK_ENV=production -p 5000:5000 youtube-rando
-```
 
 ## Health check
 
@@ -37,10 +27,10 @@ The app exposes:
 1. Push this repo to GitHub.
 2. In Render, create a new Web Service.
 3. Connect the repo.
-4. Choose Docker.
-5. Use the existing Dockerfile.
-6. Add `YOUTUBE_API_KEY` as a secret environment variable.
-7. Set `FLASK_ENV=production`.
+4. Choose Python 3 (or let Render use `render.yaml`).
+5. Set Build Command to `pip install -r requirements.txt`.
+6. Set Start Command to `python -m waitress --listen=*:$PORT backEnd.app1:app`.
+7. Add `YOUTUBE_API_KEY` as a secret environment variable and `FLASK_ENV=production`.
 8. Deploy.
 
 ## Production notes

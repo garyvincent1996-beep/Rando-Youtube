@@ -1,24 +1,36 @@
-# YouTube Randomizer — Docker quickstart
+# YouTube Randomizer
 
-Build the container locally:
+A lightweight Flask + PWA web app that searches YouTube by keywords and target duration, then picks a random matching video.
 
-```bash
-docker build -t youtrando:latest .
-```
+## Quickstart
 
-Run the container (provide your YouTube API key as an environment variable):
+1. Install dependencies:
 
 ```bash
-docker run -e YOUTUBE_API_KEY=your_api_key_here -p 5000:5000 youtrando:latest
+pip install -r requirements.txt
 ```
 
-Visit: http://localhost:5000/
+2. Create a local `.env` file from `.env.example` and set `YOUTUBE_API_KEY`.
 
-Notes:
-- The app runs with `waitress` (WSGI) inside the container. `requirements.txt` is used to install dependencies.
-- For development, copy `.env.example` to `.env` and fill in `YOUTUBE_API_KEY`.
-- For production, set `YOUTUBE_API_KEY` in your host/CI/CD environment instead of committing it.
+3. Run the server:
 
-Next steps:
-- Add a `docker-compose.yml` if you plan to run additional services (databases, caches).
-- Add a CI job to build the image and push to a registry (GitHub Actions, GitLab CI, etc.).
+```bash
+python -m backEnd.app1
+```
+
+Or run with Waitress (production WSGI server):
+
+```bash
+python -m waitress --listen=*:5000 backEnd.app1:app
+```
+
+4. Visit: `http://localhost:5000/`
+
+## Tests
+
+```bash
+python tools/error_check_template.py
+```
+
+## Notes
+- For production, set `YOUTUBE_API_KEY` and `FLASK_ENV=production` in your host's environment variables instead of committing `.env`.

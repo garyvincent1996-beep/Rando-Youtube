@@ -1,10 +1,10 @@
 services:
   - type: web
     name: youtube-rando
-    env: docker
+    runtime: python
     plan: free
-    repo: .
-    dockerfilePath: ./Dockerfile
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m waitress --listen=*:$PORT backEnd.app1:app
     healthCheckPath: /health
     envVars:
       - key: YOUTUBE_API_KEY

@@ -22,7 +22,6 @@ Your project has been transformed from a basic Flask app into a **production-rea
 - `frontEnd/icon.svg` — App icon for home screen
 
 ### DevOps & Deployment
-- `Dockerfile` — Production Docker image
 - `.github/workflows/ci.yml` — Automated testing on push
 - `render.yaml` — Render deployment config
 - `requirements.txt` — Python dependencies
@@ -63,10 +62,8 @@ Your project has been transformed from a basic Flask app into a **production-rea
 ✅ **Automated Testing**
 - GitHub Actions CI runs tests on every push
 - Tests validate health, search, rate limit, and edge cases
-- Automatic Docker build verification
 
 ✅ **Deployment Automation**
-- Docker image builds automatically
 - Render deploys on GitHub push
 - Zero-downtime deployments
 
@@ -81,7 +78,6 @@ Your project has been transformed from a basic Flask app into a **production-rea
 | Frontend | HTML5, CSS3, Vanilla JavaScript |
 | PWA | Service Worker, Web App Manifest |
 | Server | Waitress WSGI |
-| Container | Docker |
 | Hosting | Render (free tier available) |
 | CI/CD | GitHub Actions |
 
@@ -102,7 +98,7 @@ Your project has been transformed from a basic Flask app into a **production-rea
 3. **Production deployment**
    - Push to GitHub
    - Render auto-detects push
-   - Builds Docker image
+   - Installs dependencies and starts Waitress
    - Deploys with HTTPS
    - Scales automatically
 
@@ -203,7 +199,6 @@ youTubeRandoProject/
 │   └── test_app.py                # Unit tests
 ├── .github/workflows/
 │   └── ci.yml                     # GitHub Actions
-├── Dockerfile                     # Production image
 ├── requirements.txt               # Dependencies
 ├── render.yaml                    # Render config
 ├── .env.example                   # Env template
@@ -219,7 +214,6 @@ youTubeRandoProject/
 Your app is **production ready** when:
 
 ✅ Tests pass (`pytest`)
-✅ Docker builds successfully
 ✅ Health endpoint responds with 200 OK
 ✅ Search works with a real YouTube API key
 ✅ PWA installs on mobile

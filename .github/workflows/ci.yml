@@ -27,14 +27,3 @@ jobs:
         env:
           YOUTUBE_API_KEY: test-key
         run: python tools/error_check_template.py
-
-  docker-build:
-    runs-on: ubuntu-latest
-    needs: test
-
-    steps:
-      - name: Check out code
-        uses: actions/checkout@v7
-
-      - name: Build Docker image
-        run: docker build -t youtube-rando:test .

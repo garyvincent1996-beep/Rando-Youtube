@@ -19,7 +19,6 @@ git push origin main
 ```
 
 Verify these files are in your repo:
-- `Dockerfile`
 - `render.yaml`
 - `requirements.txt`
 - `backEnd/app1.py`
@@ -54,9 +53,9 @@ Fill in these fields:
 | Field | Value |
 |-------|-------|
 | Name | `youtube-rando` |
-| Environment | `Docker` |
-| Build Command | *(leave blank - Render auto-detects)* |
-| Start Command | *(leave blank - uses Dockerfile CMD)* |
+| Environment | `Python 3` |
+| Build Command | `pip install -r requirements.txt` |
+| Start Command | `python -m waitress --listen=*:$PORT backEnd.app1:app` |
 | Plan | `Free` (or paid if you want guaranteed uptime) |
 
 ---
@@ -90,7 +89,7 @@ Fill in these fields:
 ## Step 7: Deploy
 
 1. Click **Create Web Service**
-2. Render will start building the Docker image
+2. Render will install dependencies and start the Python service
 3. Watch the build logs (takes ~2-3 minutes)
 4. Once done, you'll see a green checkmark and a live URL like `https://youtube-rando-xxxxx.onrender.com`
 
@@ -119,7 +118,7 @@ Fill in these fields:
 Render is already set up to auto-deploy on push to main. Every time you push to GitHub:
 
 1. Render detects the push
-2. Rebuilds the Docker image
+2. Rebuilds and installs dependencies
 3. Redeploys automatically
 
 ---
@@ -134,7 +133,6 @@ Render is already set up to auto-deploy on push to main. Every time you push to 
 **Build fails:**
 - Check build logs for Python or dependency errors
 - Verify `requirements.txt` is correct
-- Ensure `Dockerfile` is valid
 
 **Health check fails:**
 - The `/health` endpoint should respond with `{"status": "ok"}`

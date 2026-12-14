@@ -29,7 +29,7 @@
 
 ## Deployment
 - [ ] Set production environment variables on the host.
-- [ ] Run with Docker or your chosen platform.
+- [ ] Deploy to your chosen hosting platform.
 - [ ] Use HTTPS in production.
 - [ ] Set up CI/CD pipeline.
 - [ ] Add uptime monitoring.
